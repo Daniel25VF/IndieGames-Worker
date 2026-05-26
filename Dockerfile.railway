@@ -1,0 +1,22 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+ARG GITHUB_TOKEN
+RUN dotnet nuget add source "https://nuget.pkg.github.com/XShine555/index.json" \
+    --name "github" \
+    --username "Daniel25VF" \
+    --password "$GITHUB_TOKEN" \
+    --store-password-in-clear-text
+
+COPY Worker/Worker.csproj Worker/
+RUN dotnet restore Worker/Worker.csproj
+
+COPY . .
+RUN dotnet publish Worker/Worker.csproj -c Release -o /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+
+COPY --from=build /app/publish ./
+
+CMD ["dotnet", "Worker.dll"]
