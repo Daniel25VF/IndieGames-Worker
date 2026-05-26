@@ -2,7 +2,7 @@ using Infrastructure.Messaging.Configuration;
 using Infrastructure.Persistence;
 using Infrastructure.Services;
 
-var builder = Host.CreateApplicationBuilder(args);
+var builder = WebApplication.CreateBuilder(args);
 var env = builder.Environment;
 builder.Configuration.Sources.Clear();
 builder.Configuration
@@ -21,5 +21,6 @@ services.AddS3Service(configuration);
 services.AddPictureService();
 services.AddMassTransitConsumer(configuration);
 
-var host = builder.Build();
-host.Run();
+var app = builder.Build();
+app.MapGet("/health", () => "OK");
+app.Run();
